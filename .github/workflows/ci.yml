@@ -1,0 +1,13 @@
+concurrency:
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+jobs:
+  check:
+    uses: notsobad-jp/.github/.github/workflows/pnpm-ci.yml@439be8fbe418e70f98db722fc1b70bdaf1081899
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read

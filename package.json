@@ -1,0 +1,47 @@
+{
+  "dependencies": {
+    "better-auth": "1.7.32",
+    "hono": "4.13.8",
+    "papaparse": "5.5.3",
+    "tippy.js": "6.3.7",
+    "vis-timeline": "7.7.3",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@notsobad/config": "github:notsobad-jp/.github#main&path:/packages/config",
+    "@tailwindcss/cli": "4.3.3",
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "5.3.16",
+    "basecoat-css": "1.0.2",
+    "esbuild": "0.28.2",
+    "jose": "6.2.12",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3",
+    "wrangler": "4.147.0"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "name": "the-timeline",
+  "packageManager": "pnpm@10.30.1",
+  "private": true,
+  "scripts": {
+    "build": "wrangler deploy --dry-run --outdir dist/worker",
+    "build:assets": "tsx scripts/build-assets.ts",
+    "check": "pnpm types && tsc --noEmit && tsc --noEmit -p tsconfig.browser.json",
+    "ci": "pnpm check && pnpm lint && pnpm test && pnpm build && pnpm test:integration",
+    "d1:migrate": "wrangler d1 migrations apply DB",
+    "deploy": "pnpm d1:migrate --remote </dev/null && wrangler deploy",
+    "dev": "wrangler dev",
+    "firebase:export": "tsx scripts/export-firebase.ts",
+    "fmt": "biome format --write .",
+    "lint": "biome check .",
+    "test": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "types": "wrangler types --strict-vars=false"
+  },
+  "type": "module"
+}

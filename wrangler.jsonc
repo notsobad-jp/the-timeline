@@ -1,0 +1,60 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./src/presentation/public"
+  },
+  "build": {
+    "command": "pnpm build:assets",
+    // 出力先のpublicを含めると、ビルドを繰り返す。
+    "watch_dir": [
+      "scripts",
+      "src/presentation/components",
+      "src/presentation/viewer",
+      "src/presentation/web"
+    ]
+  },
+  "compatibility_date": "2026-10-06",
+  "compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // `wrangler d1 create the-timeline` が出力したIDに置き換える。
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "the-timeline",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "main": "src/index.ts",
+  "name": "the-timeline",
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true
+  },
+  "preview_urls": false,
+  "ratelimits": [
+    {
+      "name": "EMAIL_RATE_LIMITER",
+      "namespace_id": "28101",
+      "simple": { "limit": 5, "period": 60 }
+    },
+    {
+      "name": "CREATE_RATE_LIMITER",
+      "namespace_id": "28102",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "RESEND_API_KEY"]
+  },
+  "vars": {
+    "AUTH_EMAIL_FROM": "THE TIMELINE <the-timeline@notsobad.jp>",
+    "GA_MEASUREMENT_ID": "",
+    "RESEND_API_URL": "https://api.resend.com",
+    "SHEETS_URL": "https://docs.google.com",
+    // 両方を空にすると、1つのURLで管理画面と年表の両方を表示する。
+    "VIEWER_ORIGIN": "",
+    "WEB_ORIGIN": ""
+  },
+  "workers_dev": true
+}

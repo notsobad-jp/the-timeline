@@ -1,0 +1,172 @@
+import type { Chart } from "@/domain/chart/chart.ts";
+
+// 値は、シートのcategory列にカンマ区切りで入っている。
+export const criteria = [
+  {
+    initial: ["政府行政機関"],
+    label: "アクター",
+    name: "actor",
+    options: [
+      "政府行政機関",
+      "国際機関",
+      "研究機関",
+      "企業",
+      "学会",
+      "新聞雑誌メディア",
+      "市民",
+      "病院",
+      "教育機関",
+    ],
+  },
+  {
+    initial: ["政策対応"],
+    label: "カテゴリ",
+    name: "category",
+    options: [
+      "ガイドライン・提言",
+      "政策対応",
+      "医療",
+      "ワクチン",
+      "情報発信",
+      "情報技術",
+      "パンデミック",
+      "看取り",
+      "支援",
+      "介護",
+      "教育",
+      "メンタルヘルス",
+      "倫理",
+      "国際関係",
+      "アフターコロナ",
+      "差別",
+      "文化",
+    ],
+  },
+  {
+    initial: ["ファクト"],
+    label: "情報種別",
+    name: "source",
+    options: ["ファクト", "オピニオン", "市民の声"],
+  },
+  {
+    initial: [
+      "2020年上半期",
+      "2020年下半期",
+      "2021年上半期",
+      "2021年下半期",
+      "2022年上半期",
+      "2022年下半期",
+    ],
+    label: "年代",
+    name: "year",
+    options: [
+      "2019年以前",
+      "2020年上半期",
+      "2020年下半期",
+      "2021年上半期",
+      "2021年下半期",
+      "2022年上半期",
+      "2022年下半期",
+      "2023年以降",
+    ],
+  },
+  {
+    initial: ["日本"],
+    label: "国",
+    name: "country",
+    options: [
+      "アイルランド",
+      "アフリカ",
+      "アメリカ",
+      "イギリス",
+      "イスラエル",
+      "イタリア",
+      "インド",
+      "インドネシア",
+      "ウクライナ",
+      "エジプト",
+      "エストニア",
+      "エチオピア",
+      "オーストラリア",
+      "オーストリア",
+      "オランダ",
+      "カザフスタン",
+      "カナダ",
+      "キプロス",
+      "ギリシャ",
+      "世界",
+      "サウジアラビア",
+      "シンガポール",
+      "スイス",
+      "スウェーデン",
+      "スコットランド",
+      "スペイン",
+      "スロバキア",
+      "セルビア",
+      "タイ",
+      "チェコ",
+      "デンマーク",
+      "ドイツ",
+      "トルクメニスタン",
+      "ニュージーランド",
+      "ノルウェー",
+      "パキスタン",
+      "ハンガリー",
+      "フィリピン",
+      "フィンランド",
+      "ブラジル",
+      "フランス",
+      "ベトナム",
+      "ベルギー",
+      "ポーランド",
+      "マルタ",
+      "マレーシア",
+      "メキシコ",
+      "ヨーロッパ",
+      "ラテンアメリカ",
+      "ラトビア",
+      "リトアニア",
+      "ロシア",
+      "欧州",
+      "韓国",
+      "香港",
+      "日本",
+      "国際機関",
+      "南アフリカ共和国",
+      "台湾",
+      "中国",
+      "南アフリカ",
+      "ケニア",
+      "リベリア",
+      "ブータン",
+      "アジア",
+    ],
+  },
+] as const;
+
+export type CriterionName = (typeof criteria)[number]["name"];
+export type Selection = Readonly<Record<CriterionName, readonly string[]>>;
+
+export function filterChart<T extends Pick<Chart, "groups" | "items">>(
+  chart: T,
+  selection: Selection,
+): Pick<Chart, "groups" | "items"> {
+  const groupIds = new Set(
+    selection.category.flatMap((category) =>
+      selection.source.flatMap((source) => [
+        `${category}(${source})`,
+        `sub_${category}(${source})`,
+      ]),
+    ),
+  );
+  return {
+    groups: chart.groups.filter(({ id }) => groupIds.has(id)),
+    items: chart.items.filter((item) => {
+      if (!item.title) return false;
+      const values = String(item.category ?? "").split(",");
+      return Object.values(selection).every((selected) =>
+        selected.some((value) => values.includes(value)),
+      );
+    }),
+  };
+}

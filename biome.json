@@ -1,0 +1,34 @@
+{
+  "extends": ["@notsobad/config/biome"],
+  "files": {
+    "includes": [
+      "**/*.css",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.json",
+      "**/*.jsonc",
+      "!worker-configuration.d.ts",
+      "!node_modules",
+      "!dist",
+      "!src/presentation/public/assets",
+      "!.wrangler",
+      "!app",
+      "!web"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": ["src/presentation/viewer/styles.css"],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noImportantStyles": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    }
+  ]
+}
