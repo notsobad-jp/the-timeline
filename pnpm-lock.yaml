@@ -32,7 +32,7 @@ importers:
         version: 2.5.15
       '@notsobad/config':
         specifier: github:notsobad-jp/.github#main&path:/packages/config
-        version: git+https://git@github.com:notsobad-jp/.github.git#4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5&path:/packages/config(@biomejs/biome@2.5.15)(typescript@7.0.2)
+        version: https://codeload.github.com/notsobad-jp/.github/tar.gz/4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5#path:/packages/config(@biomejs/biome@2.5.15)(typescript@7.0.2)
       '@tailwindcss/cli':
         specifier: 4.3.3
         version: 4.3.3
@@ -757,8 +757,8 @@ packages:
     resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
     engines: {node: '>= 20.19.0'}
 
-  '@notsobad/config@git+https://git@github.com:notsobad-jp/.github.git#4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5&path:/packages/config':
-    resolution: {commit: 4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5, path: /packages/config, repo: git@github.com:notsobad-jp/.github.git, type: git}
+  '@notsobad/config@https://codeload.github.com/notsobad-jp/.github/tar.gz/4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5#path:/packages/config':
+    resolution: {path: /packages/config, tarball: https://codeload.github.com/notsobad-jp/.github/tar.gz/4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5}
     version: 0.1.0
     engines: {node: '>=24.0.0'}
     peerDependencies:
@@ -2301,7 +2301,7 @@ snapshots:
 
   '@noble/hashes@2.5.1': {}
 
-  '@notsobad/config@git+https://git@github.com:notsobad-jp/.github.git#4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5&path:/packages/config(@biomejs/biome@2.5.15)(typescript@7.0.2)':
+  '@notsobad/config@https://codeload.github.com/notsobad-jp/.github/tar.gz/4c6e90de8a6d8bf115c89c8cbfaefb3752b72cf5#path:/packages/config(@biomejs/biome@2.5.15)(typescript@7.0.2)':
     dependencies:
       '@biomejs/biome': 2.5.15
       typescript: 7.0.2
