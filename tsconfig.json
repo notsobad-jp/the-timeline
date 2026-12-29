@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "types": ["./.cloudflare/types/index.d.ts", "node", "vite/client"]
+  },
+  "exclude": ["src/presentation/*/browser/**"],
+  "extends": "@notsobad/config/tsconfig.json",
+  "include": ["*.config.ts", "scripts", "src", "test"]
+}

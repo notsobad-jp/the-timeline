@@ -2,6 +2,7 @@
   "name": "nextjs",
   "version": "4.0.0",
   "private": true,
+  "packageManager": "yarn@1.22.22",
   "dependencies": {
     "@egjs/hammerjs": "^2.0.17",
     "@material-ui/core": "latest",

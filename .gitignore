@@ -19,3 +19,11 @@ yarn-error.log*
 .next
 
 .vercel
+
+# Hono app
+.dev.vars*
+!.dev.vars.example
+.cloudflare/
+dist/
+src/presentation/public/assets/
+tmp/

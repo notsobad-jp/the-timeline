@@ -1,0 +1,4 @@
+# openssl rand -base64 32 などで作る。
+BETTER_AUTH_SECRET=
+# 未設定でも起動できる。ログインメールの送信だけが失敗する。
+RESEND_API_KEY=

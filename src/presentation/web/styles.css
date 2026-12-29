@@ -1,0 +1,22 @@
+@import "tailwindcss" source(".");
+@import "basecoat-css";
+@source "../components";
+
+@theme {
+  --font-sans: "Noto Sans JP", sans-serif;
+}
+
+@layer components {
+  .alert[data-variant="destructive"],
+  .toast[data-category="error"] > .toast-content {
+    @apply border-red-300 bg-red-50 text-red-800;
+  }
+
+  .toast[data-category="success"] > .toast-content {
+    @apply border-green-300 bg-green-50 text-green-800;
+  }
+
+  .alert[data-variant="destructive"] > section {
+    @apply text-inherit;
+  }
+}
