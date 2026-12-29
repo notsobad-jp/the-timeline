@@ -19,8 +19,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      // `wrangler d1 create the-timeline` が出力したIDに置き換える。
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "013580b4-d37f-43f3-8923-85178b76d7e4",
       "database_name": "the-timeline",
       "migrations_dir": "db/migrations"
     }

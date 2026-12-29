@@ -31,11 +31,10 @@ pnpm run ci
 
 ## 初回のデプロイ
 
-1. D1を作り、表示された`database_id`を[wrangler.jsonc](wrangler.jsonc)に設定する。
+1. Cloudflareへログインする。D1は作成済みで、IDは[wrangler.jsonc](wrangler.jsonc)に設定している。
 
 ```sh
 pnpm exec wrangler login
-pnpm exec wrangler d1 create the-timeline
 ```
 
 2. 秘密値を登録する。Workerを新しく作るか聞かれたら、作成を選ぶ。秘密値はコマンドの入力欄にだけ貼り付ける。
