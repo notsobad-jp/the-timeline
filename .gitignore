@@ -23,8 +23,7 @@ yarn-error.log*
 # Hono app
 .dev.vars*
 !.dev.vars.example
-.wrangler/
+.cloudflare/
 dist/
-worker-configuration.d.ts
 src/presentation/public/assets/
 tmp/

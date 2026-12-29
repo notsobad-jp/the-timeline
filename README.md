@@ -23,6 +23,8 @@ cp .dev.vars.example .dev.vars
 pnpm dev
 ```
 
+`.dev.vars`で設定できるのは秘密値だけです。ほかの設定は[cloudflare.config.ts](cloudflare.config.ts)の値を使います。
+
 検証はまとめて実行できます。
 
 ```sh
@@ -31,35 +33,36 @@ pnpm run ci
 
 ## 初回のデプロイ
 
-1. Cloudflareへログインする。D1は作成済みで、IDは[wrangler.jsonc](wrangler.jsonc)に設定している。
+1. Cloudflareへログインする。D1は作成済みで、IDは[cloudflare.config.ts](cloudflare.config.ts)に設定している。
 
 ```sh
-pnpm exec wrangler login
+pnpm exec cf auth login
 ```
 
-2. 秘密値を登録する。Workerを新しく作るか聞かれたら、作成を選ぶ。秘密値はコマンドの入力欄にだけ貼り付ける。
+2. 秘密値のファイルを、このリポジトリの外に作る。`RESEND_API_KEY`の値は、エディターで開いて貼り付ける。
 
 ```sh
-openssl rand -base64 32 # BETTER_AUTH_SECRETに使う値を作る
-pnpm exec wrangler secret put BETTER_AUTH_SECRET
-pnpm exec wrangler secret put RESEND_API_KEY
+(umask 077; printf 'BETTER_AUTH_SECRET=%s\nRESEND_API_KEY=\n' "$(openssl rand -hex 32)" > ~/the-timeline-secrets.env)
 ```
 
-3. DBの準備とデプロイを行う。
+3. ビルド、公開環境のDBの準備、デプロイをまとめて行う。デプロイできたら、秘密値のファイルを削除する。
 
 ```sh
-pnpm run deploy
+pnpm run deploy --secrets-file ~/the-timeline-secrets.env
+rm ~/the-timeline-secrets.env
 ```
 
 4. 表示された`workers.dev`のURLで、年表の作成・表示とメールログインを確認する。
 
 ## デプロイの設定
 
+2回目からは`pnpm run deploy`だけを実行します。`cf`のD1の操作は、`--local`を付けないと公開環境を対象にします。
+
 Cloudflare Workers Buildsを使う場合のビルド設定は次のとおりです。ビルド用API tokenには、対象アカウントのWorker・D1編集権限が必要です。
 
 | 項目 | 値 |
 | --- | --- |
-| Build command | `pnpm run build` |
+| Build command | なし（Deploy commandに含む） |
 | Deploy command | `pnpm run deploy` |
 
 ## Firebaseからの取り込み
@@ -73,7 +76,7 @@ pnpm firebase:export ~/firebase-service-account.json
 件数だけが表示されます。確認用URLのD1へ取り込むには、次を実行します。`tmp/firebase.sql`には個人情報が含まれるため、取り込み後に削除します。
 
 ```sh
-pnpm exec wrangler d1 execute DB --remote --file tmp/firebase.sql
+pnpm firebase:import
 ```
 
 繰り返し実行できます。ただし、Firebaseで消された年表はD1から消えません。

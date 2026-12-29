@@ -89,7 +89,17 @@ function createWebApp(env: Env, site: Site) {
 
 async function createViewerApp(env: Env, ctx: ExecutionContext, site: Site) {
   return createViewer({
-    archivedSheetRepository: createArchivedSheetRepository(env.ASSETS),
+    archivedSheetRepository: createArchivedSheetRepository(
+      // 開発サーバーのASSETSはHTML以外を返さないため、表示中のURLから読み込む。
+      import.meta.env.DEV
+        ? {
+            fetch: (path) => fetch(new URL(path, site.viewerOrigin)),
+          }
+        : {
+            fetch: (path) =>
+              env.ASSETS.fetch(new URL(path, "https://assets.internal")),
+          },
+    ),
     sheetRepository: createCachedSheetRepository({
       cache: await caches.open("sheets-v1"),
       now: () => Date.now(),

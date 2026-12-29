@@ -4,14 +4,14 @@ import {
   SheetNotFoundError,
 } from "@/domain/chart/sheetRepository.ts";
 
+type Assets = Readonly<{ fetch: (path: string) => Promise<Response> }>;
+
 export function createArchivedSheetRepository(
-  assets: Fetcher,
+  assets: Assets,
 ): ISheetRepository {
   return {
     async find(id) {
-      const response = await assets.fetch(
-        `https://assets.internal/assets/archived/${id}.json`,
-      );
+      const response = await assets.fetch(`/assets/archived/${id}.json`);
       if (!response.ok) {
         await response.body?.cancel();
         throw new SheetNotFoundError();

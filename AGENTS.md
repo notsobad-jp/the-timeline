@@ -15,6 +15,6 @@
 ## 作業の決まり
 
 - 検証の失敗をチェックの無効化や省略で回避しない。
-- Workerの非機密設定は[Wrangler設定](wrangler.jsonc)を正本とする。秘密値はWorker secrets、ローカル設定は`.dev.vars`を使い、Gitへ含めない。
+- Workerの非機密設定は[Cloudflare設定](cloudflare.config.ts)を正本とする。秘密値はWorker secrets、ローカル設定は`.dev.vars`を使い、Gitへ含めない。
 - push前に`pnpm run ci`を成功させる。
 - デプロイは、対象と変更内容の承認を得てから行う。

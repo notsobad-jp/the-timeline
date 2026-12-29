@@ -7,11 +7,10 @@
       "**/*.tsx",
       "**/*.json",
       "**/*.jsonc",
-      "!worker-configuration.d.ts",
       "!node_modules",
       "!dist",
       "!src/presentation/public/assets",
-      "!.wrangler",
+      "!.cloudflare",
       "!app",
       "!web"
     ]

@@ -1,5 +1,5 @@
-import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { mkdtemp, rm } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -46,32 +46,23 @@ beforeAll(async () => {
   await new Promise((resolve) => external.once("listening", resolve));
   externalUrl = `http://127.0.0.1:${(external.address() as AddressInfo).port}`;
 
-  const envFile = join(workdir, ".env");
-  await writeFile(
-    envFile,
-    "BETTER_AUTH_SECRET=local-secret-local-secret-local-secret\nRESEND_API_KEY=local\n",
-  );
-  const migration = spawn(
+  const migration = spawnSync(
     "pnpm",
-    [
-      ...["exec", "wrangler", "d1", "migrations", "apply", "DB", "--local"],
-      ...["--persist-to", workdir],
-    ],
-    { stdio: "ignore" },
+    ["d1:migrate", "--local", "--persist-to", workdir],
+    { encoding: "utf8" },
   );
-  expect(await new Promise((resolve) => migration.once("close", resolve))).toBe(
-    0,
-  );
-  combined = await startWorker(8797, envFile);
-  separated = await startWorker(8798, envFile, [
-    "WEB_ORIGIN:http://localhost:8798",
-    "VIEWER_ORIGIN:http://127.0.0.1:8798",
+  expect(migration.status, migration.stderr).toBe(0);
+  [combined, separated] = await Promise.all([
+    startWorker(8797),
+    startWorker(8798, {
+      VIEWER_ORIGIN: "http://127.0.0.1:8798",
+      WEB_ORIGIN: "http://localhost:8798",
+    }),
   ]);
 });
 
 afterAll(async () => {
-  for (const worker of [combined, separated])
-    if (worker?.child.pid) process.kill(-worker.child.pid, "SIGTERM");
+  for (const worker of [combined, separated]) worker?.child.kill("SIGTERM");
   external?.close();
   await delay(500);
   await rm(workdir, { force: true, recursive: true });
@@ -124,6 +115,14 @@ test("外部サイトからの送信と、公開していない認証の操作�
     method: "POST",
   });
   expect(direct.status).toBe(404);
+});
+
+test("更新の終わった旧版の年表を表示する", async () => {
+  const archivedId = "1j4-SgB0Iw3RI-jR_4bQWpfMKzkdi9FbxALW8eqNwAI0";
+  const archived = await fetch(`${combined.origin}/v1/${archivedId}`);
+  expect(archived.status).toBe(200);
+  const missing = await fetch(`${combined.origin}/v1/missing`);
+  expect(missing.status).toBe(404);
 });
 
 test("公開環境では、管理画面と年表を別のドメインに分ける", async () => {
@@ -181,31 +180,43 @@ class Browser {
 
 async function startWorker(
   port: number,
-  envFile: string,
-  variables: string[] = [],
+  variables: Record<string, string> = {},
 ): Promise<Worker> {
   const child = spawn(
-    "pnpm",
+    "node_modules/.bin/vite",
+    // 開発サーバーの起動中にも、テスト用のサーバーを並べて起動できるようにする。
     [
-      ...["exec", "wrangler", "dev", "--port", String(port)],
-      ...["--ip", "0.0.0.0", "--inspector-port", "0"],
-      ...["--env-file", envFile, "--persist-to", join(workdir)],
-      ...[
-        `RESEND_API_URL:${externalUrl}`,
-        `SHEETS_URL:${externalUrl}`,
-        ...variables,
-      ].flatMap((variable) => ["--var", variable]),
+      "--bypass-lock",
+      "--config",
+      "test/vite.config.ts",
+      "--port",
+      String(port),
     ],
-    { detached: true, stdio: ["ignore", "pipe", "pipe"] },
+    {
+      env: {
+        ...process.env,
+        TEST_WORKER: JSON.stringify({
+          cachePath: join(workdir, `vite-${port}`),
+          persistPath: workdir,
+          variables: {
+            BETTER_AUTH_SECRET: "local-secret-local-secret-local-secret",
+            RESEND_API_KEY: "local",
+            RESEND_API_URL: externalUrl,
+            SHEETS_URL: externalUrl,
+            ...variables,
+          },
+        }),
+      },
+      stdio: ["ignore", "inherit", "inherit"],
+    },
   );
-  let output = "";
-  child.stdout?.on("data", (chunk) => (output += chunk));
-  child.stderr?.on("data", (chunk) => (output += chunk));
   const origin = `http://localhost:${port}`;
-  for (let attempt = 0; attempt < 120; attempt += 1) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
     if (child.exitCode !== null) break;
-    if (await fetch(origin).catch(() => undefined)) return { child, origin };
+    const response = await fetch(origin).catch(() => undefined);
+    if (response?.ok) return { child, origin };
     await delay(500);
   }
-  throw new Error(`Workerを起動できませんでした\n${output}`);
+  child.kill("SIGTERM");
+  throw new Error(`${origin}を起動できませんでした`);
 }
